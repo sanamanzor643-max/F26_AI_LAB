@@ -1,0 +1,812 @@
+{
+ "cells": [
+  {
+   "cell_type": "code",
+   "execution_count": 21,
+   "id": "0d69a2ce-eeb0-46ad-9737-772b46f8913b",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/html": [
+       "<div>\n",
+       "<style scoped>\n",
+       "    .dataframe tbody tr th:only-of-type {\n",
+       "        vertical-align: middle;\n",
+       "    }\n",
+       "\n",
+       "    .dataframe tbody tr th {\n",
+       "        vertical-align: top;\n",
+       "    }\n",
+       "\n",
+       "    .dataframe thead th {\n",
+       "        text-align: right;\n",
+       "    }\n",
+       "</style>\n",
+       "<table border=\"1\" class=\"dataframe\">\n",
+       "  <thead>\n",
+       "    <tr style=\"text-align: right;\">\n",
+       "      <th></th>\n",
+       "      <th>school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3</th>\n",
+       "    </tr>\n",
+       "  </thead>\n",
+       "  <tbody>\n",
+       "    <tr>\n",
+       "      <th>0</th>\n",
+       "      <td>GP,\"F\",18,\"U\",\"GT3\",\"A\",4,4,\"at_home\",\"teacher...</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>1</th>\n",
+       "      <td>GP,\"F\",17,\"U\",\"GT3\",\"T\",1,1,\"at_home\",\"other\",...</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>2</th>\n",
+       "      <td>GP,\"F\",15,\"U\",\"LE3\",\"T\",1,1,\"at_home\",\"other\",...</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>3</th>\n",
+       "      <td>GP,\"F\",15,\"U\",\"GT3\",\"T\",4,2,\"health\",\"services...</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>4</th>\n",
+       "      <td>GP,\"F\",16,\"U\",\"GT3\",\"T\",3,3,\"other\",\"other\",\"h...</td>\n",
+       "    </tr>\n",
+       "  </tbody>\n",
+       "</table>\n",
+       "</div>"
+      ],
+      "text/plain": [
+       "  school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3\n",
+       "0  GP,\"F\",18,\"U\",\"GT3\",\"A\",4,4,\"at_home\",\"teacher...                                                                                                                                                                                 \n",
+       "1  GP,\"F\",17,\"U\",\"GT3\",\"T\",1,1,\"at_home\",\"other\",...                                                                                                                                                                                 \n",
+       "2  GP,\"F\",15,\"U\",\"LE3\",\"T\",1,1,\"at_home\",\"other\",...                                                                                                                                                                                 \n",
+       "3  GP,\"F\",15,\"U\",\"GT3\",\"T\",4,2,\"health\",\"services...                                                                                                                                                                                 \n",
+       "4  GP,\"F\",16,\"U\",\"GT3\",\"T\",3,3,\"other\",\"other\",\"h...                                                                                                                                                                                 "
+      ]
+     },
+     "execution_count": 21,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "import pandas as pd\n",
+    "\n",
+    "df = pd.read_csv(\"student-por.csv\", sep=\";\")\n",
+    "\n",
+    "df.head()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 22,
+   "id": "525322d5-8c16-4c81-bc90-c49072824004",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "import pandas as pd\n",
+    "import numpy as np\n",
+    "import matplotlib.pyplot as plt\n",
+    "import seaborn as sns"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 23,
+   "id": "e37875e3-76fd-4f1c-8597-8d066c03036f",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Dataset Loaded Successfully!\n"
+     ]
+    },
+    {
+     "data": {
+      "text/html": [
+       "<div>\n",
+       "<style scoped>\n",
+       "    .dataframe tbody tr th:only-of-type {\n",
+       "        vertical-align: middle;\n",
+       "    }\n",
+       "\n",
+       "    .dataframe tbody tr th {\n",
+       "        vertical-align: top;\n",
+       "    }\n",
+       "\n",
+       "    .dataframe thead th {\n",
+       "        text-align: right;\n",
+       "    }\n",
+       "</style>\n",
+       "<table border=\"1\" class=\"dataframe\">\n",
+       "  <thead>\n",
+       "    <tr style=\"text-align: right;\">\n",
+       "      <th></th>\n",
+       "      <th>school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3</th>\n",
+       "    </tr>\n",
+       "  </thead>\n",
+       "  <tbody>\n",
+       "    <tr>\n",
+       "      <th>0</th>\n",
+       "      <td>GP,\"F\",18,\"U\",\"GT3\",\"A\",4,4,\"at_home\",\"teacher...</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>1</th>\n",
+       "      <td>GP,\"F\",17,\"U\",\"GT3\",\"T\",1,1,\"at_home\",\"other\",...</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>2</th>\n",
+       "      <td>GP,\"F\",15,\"U\",\"LE3\",\"T\",1,1,\"at_home\",\"other\",...</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>3</th>\n",
+       "      <td>GP,\"F\",15,\"U\",\"GT3\",\"T\",4,2,\"health\",\"services...</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>4</th>\n",
+       "      <td>GP,\"F\",16,\"U\",\"GT3\",\"T\",3,3,\"other\",\"other\",\"h...</td>\n",
+       "    </tr>\n",
+       "  </tbody>\n",
+       "</table>\n",
+       "</div>"
+      ],
+      "text/plain": [
+       "  school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3\n",
+       "0  GP,\"F\",18,\"U\",\"GT3\",\"A\",4,4,\"at_home\",\"teacher...                                                                                                                                                                                 \n",
+       "1  GP,\"F\",17,\"U\",\"GT3\",\"T\",1,1,\"at_home\",\"other\",...                                                                                                                                                                                 \n",
+       "2  GP,\"F\",15,\"U\",\"LE3\",\"T\",1,1,\"at_home\",\"other\",...                                                                                                                                                                                 \n",
+       "3  GP,\"F\",15,\"U\",\"GT3\",\"T\",4,2,\"health\",\"services...                                                                                                                                                                                 \n",
+       "4  GP,\"F\",16,\"U\",\"GT3\",\"T\",3,3,\"other\",\"other\",\"h...                                                                                                                                                                                 "
+      ]
+     },
+     "execution_count": 23,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "df = pd.read_csv(\"student-por.csv\", sep=\";\")\n",
+    "\n",
+    "print(\"Dataset Loaded Successfully!\")\n",
+    "\n",
+    "df.head()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 24,
+   "id": "eddca2a5-af0d-4128-a85a-f5be69986caa",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Number of Rows and Columns:\n",
+      "(649, 1)\n"
+     ]
+    }
+   ],
+   "source": [
+    "print(\"Number of Rows and Columns:\")\n",
+    "\n",
+    "print(df.shape)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 25,
+   "id": "6f49e547-41cd-44f2-81c6-b47990b0dcd5",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Column Names:\n",
+      "['school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3']\n",
+      "<class 'pandas.DataFrame'>\n",
+      "RangeIndex: 649 entries, 0 to 648\n",
+      "Data columns (total 1 columns):\n",
+      " #   Column                                                                                                                                                                                                                               Non-Null Count  Dtype\n",
+      "---  ------                                                                                                                                                                                                                               --------------  -----\n",
+      " 0   school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3  649 non-null    str  \n",
+      "dtypes: str(1)\n",
+      "memory usage: 94.1 KB\n"
+     ]
+    }
+   ],
+   "source": [
+    "print(\"Column Names:\")\n",
+    "\n",
+    "print(df.columns.tolist())\n",
+    "df.info()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 26,
+   "id": "22addda9-45c3-4b4a-939c-4415bc4434b0",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Missing Values:\n",
+      "school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3    0\n",
+      "dtype: int64\n",
+      "Duplicate Records:\n",
+      "0\n"
+     ]
+    }
+   ],
+   "source": [
+    "df.describe()\n",
+    "print(\"Missing Values:\")\n",
+    "\n",
+    "print(df.isnull().sum())\n",
+    "print(\"Duplicate Records:\")\n",
+    "\n",
+    "print(df.duplicated().sum())"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 27,
+   "id": "e06ee0fc-fa48-48c9-8cb2-a66012e96433",
+   "metadata": {},
+   "outputs": [
+    {
+     "ename": "KeyError",
+     "evalue": "'G3'",
+     "output_type": "error",
+     "traceback": [
+      "\u001b[31m---------------------------------------------------------------------------\u001b[39m",
+      "\u001b[31mKeyError\u001b[39m                                  Traceback (most recent call last)",
+      "\u001b[36mFile \u001b[39m\u001b[32m~\\anaconda3\\Lib\\site-packages\\pandas\\core\\indexes\\base.py:3641\u001b[39m, in \u001b[36mIndex.get_loc\u001b[39m\u001b[34m(self, key)\u001b[39m\n\u001b[32m   3640\u001b[39m \u001b[38;5;28;01mtry\u001b[39;00m:\n\u001b[32m-> \u001b[39m\u001b[32m3641\u001b[39m     \u001b[38;5;28;01mreturn\u001b[39;00m \u001b[30;43mself\u001b[39;49m\u001b[30;43m.\u001b[39;49m\u001b[30;43m_engine\u001b[39;49m\u001b[30;43m.\u001b[39;49m\u001b[30;43mget_loc\u001b[39;49m\u001b[30;43m(\u001b[39;49m\u001b[30;43mcasted_key\u001b[39;49m\u001b[30;43m)\u001b[39;49m\n\u001b[32m   3642\u001b[39m \u001b[38;5;28;01mexcept\u001b[39;00m \u001b[38;5;167;01mKeyError\u001b[39;00m \u001b[38;5;28;01mas\u001b[39;00m err:\n",
+      "\u001b[36mFile \u001b[39m\u001b[32mpandas/_libs/index.pyx:168\u001b[39m, in \u001b[36mpandas._libs.index.IndexEngine.get_loc\u001b[39m\u001b[34m()\u001b[39m\n\u001b[32m--> \u001b[39m\u001b[32m168\u001b[39m \u001b[33m'Could not get source, probably due dynamically evaluated source code.'\u001b[39m\n",
+      "\u001b[36mFile \u001b[39m\u001b[32mpandas/_libs/index.pyx:197\u001b[39m, in \u001b[36mpandas._libs.index.IndexEngine.get_loc\u001b[39m\u001b[34m()\u001b[39m\n\u001b[32m--> \u001b[39m\u001b[32m197\u001b[39m \u001b[33m'Could not get source, probably due dynamically evaluated source code.'\u001b[39m\n",
+      "\u001b[36mFile \u001b[39m\u001b[32mpandas/_libs/hashtable_class_helper.pxi:7668\u001b[39m, in \u001b[36mpandas._libs.hashtable.PyObjectHashTable.get_item\u001b[39m\u001b[34m()\u001b[39m\n\u001b[32m-> \u001b[39m\u001b[32m7668\u001b[39m \u001b[33m'Could not get source, probably due dynamically evaluated source code.'\u001b[39m\n",
+      "\u001b[36mFile \u001b[39m\u001b[32mpandas/_libs/hashtable_class_helper.pxi:7676\u001b[39m, in \u001b[36mpandas._libs.hashtable.PyObjectHashTable.get_item\u001b[39m\u001b[34m()\u001b[39m\n\u001b[32m-> \u001b[39m\u001b[32m7676\u001b[39m \u001b[33m'Could not get source, probably due dynamically evaluated source code.'\u001b[39m\n",
+      "\u001b[31mKeyError\u001b[39m: 'G3'",
+      "\nThe above exception was the direct cause of the following exception:\n",
+      "\u001b[31mKeyError\u001b[39m                                  Traceback (most recent call last)",
+      "\u001b[36mCell\u001b[39m\u001b[36m \u001b[39m\u001b[32mIn[27]\u001b[39m\u001b[32m, line 3\u001b[39m\n\u001b[32m      1\u001b[39m plt.figure(figsize=(\u001b[32m8\u001b[39m,\u001b[32m5\u001b[39m))\n\u001b[32m      2\u001b[39m \n\u001b[32m----> \u001b[39m\u001b[32m3\u001b[39m plt.hist(df[\u001b[33m\"G3\"\u001b[39m], bins=\u001b[32m10\u001b[39m)\n\u001b[32m      4\u001b[39m \n\u001b[32m      5\u001b[39m plt.title(\u001b[33m\"Students Final Grades\"\u001b[39m)\n\u001b[32m      6\u001b[39m \n",
+      "\u001b[36mFile \u001b[39m\u001b[32m~\\anaconda3\\Lib\\site-packages\\pandas\\core\\frame.py:4378\u001b[39m, in \u001b[36mDataFrame.__getitem__\u001b[39m\u001b[34m(self, key)\u001b[39m\n\u001b[32m   4374\u001b[39m \n\u001b[32m   4375\u001b[39m         \u001b[38;5;28;01mif\u001b[39;00m is_single_key:\n\u001b[32m   4376\u001b[39m             \u001b[38;5;28;01mif\u001b[39;00m self.columns.nlevels > \u001b[32m1\u001b[39m:\n\u001b[32m   4377\u001b[39m                 \u001b[38;5;28;01mreturn\u001b[39;00m self._getitem_multilevel(key)\n\u001b[32m-> \u001b[39m\u001b[32m4378\u001b[39m             indexer = self.columns.get_loc(key)\n\u001b[32m   4379\u001b[39m             \u001b[38;5;28;01mif\u001b[39;00m is_integer(indexer):\n\u001b[32m   4380\u001b[39m                 indexer = [indexer]\n\u001b[32m   4381\u001b[39m         \u001b[38;5;28;01melse\u001b[39;00m:\n",
+      "\u001b[36mFile \u001b[39m\u001b[32m~\\anaconda3\\Lib\\site-packages\\pandas\\core\\indexes\\base.py:3648\u001b[39m, in \u001b[36mIndex.get_loc\u001b[39m\u001b[34m(self, key)\u001b[39m\n\u001b[32m   3643\u001b[39m     \u001b[38;5;28;01mif\u001b[39;00m \u001b[38;5;28misinstance\u001b[39m(casted_key, \u001b[38;5;28mslice\u001b[39m) \u001b[38;5;129;01mor\u001b[39;00m (\n\u001b[32m   3644\u001b[39m         \u001b[38;5;28misinstance\u001b[39m(casted_key, abc.Iterable)\n\u001b[32m   3645\u001b[39m         \u001b[38;5;129;01mand\u001b[39;00m \u001b[38;5;28many\u001b[39m(\u001b[38;5;28misinstance\u001b[39m(x, \u001b[38;5;28mslice\u001b[39m) \u001b[38;5;28;01mfor\u001b[39;00m x \u001b[38;5;129;01min\u001b[39;00m casted_key)\n\u001b[32m   3646\u001b[39m     ):\n\u001b[32m   3647\u001b[39m         \u001b[38;5;28;01mraise\u001b[39;00m InvalidIndexError(key) \u001b[38;5;28;01mfrom\u001b[39;00m\u001b[38;5;250m \u001b[39m\u001b[34;01merr\u001b[39;00m\n\u001b[32m-> \u001b[39m\u001b[32m3648\u001b[39m     \u001b[38;5;28;01mraise\u001b[39;00m \u001b[38;5;167;01mKeyError\u001b[39;00m(key) \u001b[38;5;28;01mfrom\u001b[39;00m\u001b[38;5;250m \u001b[39m\u001b[34;01merr\u001b[39;00m\n\u001b[32m   3649\u001b[39m \u001b[38;5;28;01mexcept\u001b[39;00m \u001b[38;5;167;01mTypeError\u001b[39;00m:\n\u001b[32m   3650\u001b[39m     \u001b[38;5;66;03m# If we have a listlike key, _check_indexing_error will raise\u001b[39;00m\n\u001b[32m   3651\u001b[39m     \u001b[38;5;66;03m#  InvalidIndexError. Otherwise we fall through and re-raise\u001b[39;00m\n\u001b[32m   3652\u001b[39m     \u001b[38;5;66;03m#  the TypeError.\u001b[39;00m\n\u001b[32m   3653\u001b[39m     \u001b[38;5;28mself\u001b[39m._check_indexing_error(key)\n",
+      "\u001b[31mKeyError\u001b[39m: 'G3'"
+     ]
+    },
+    {
+     "data": {
+      "text/plain": [
+       "<Figure size 800x500 with 0 Axes>"
+      ]
+     },
+     "metadata": {},
+     "output_type": "display_data"
+    }
+   ],
+   "source": [
+    "plt.figure(figsize=(8,5))\n",
+    "\n",
+    "plt.hist(df[\"G3\"], bins=10)\n",
+    "\n",
+    "plt.title(\"Students Final Grades\")\n",
+    "\n",
+    "plt.xlabel(\"Final Grades\")\n",
+    "\n",
+    "plt.ylabel(\"Number of Students\")\n",
+    "\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 28,
+   "id": "59799dac-aa0f-436f-a229-be3b23815fe5",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Dataset Copy Created Successfully!\n"
+     ]
+    }
+   ],
+   "source": [
+    "cleaned_df = df.copy()\n",
+    "\n",
+    "print(\"Dataset Copy Created Successfully!\")"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 29,
+   "id": "f5b1779f-ee68-471e-9a19-6a5753b8ca5f",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Duplicates Removed!\n",
+      "(649, 1)\n"
+     ]
+    }
+   ],
+   "source": [
+    "cleaned_df = cleaned_df.drop_duplicates()\n",
+    "\n",
+    "print(\"Duplicates Removed!\")\n",
+    "\n",
+    "print(cleaned_df.shape)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 30,
+   "id": "09490ab0-1807-4395-b0bf-0ec9e29b5d5a",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Missing Values Handled Successfully!\n"
+     ]
+    }
+   ],
+   "source": [
+    "for col in cleaned_df.columns:\n",
+    "\n",
+    "    if cleaned_df[col].dtype == \"object\":\n",
+    "\n",
+    "        if cleaned_df[col].isnull().any():\n",
+    "\n",
+    "            cleaned_df[col] = cleaned_df[col].fillna(\n",
+    "                cleaned_df[col].mode()[0]\n",
+    "            )\n",
+    "\n",
+    "    else:\n",
+    "\n",
+    "        if cleaned_df[col].isnull().any():\n",
+    "\n",
+    "            cleaned_df[col] = cleaned_df[col].fillna(\n",
+    "                cleaned_df[col].median()\n",
+    "            )\n",
+    "\n",
+    "print(\"Missing Values Handled Successfully!\")"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 31,
+   "id": "279f2414-3294-4da9-909f-67aa31dd297f",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Categorical Encoding Completed!\n"
+     ]
+    },
+    {
+     "data": {
+      "text/html": [
+       "<div>\n",
+       "<style scoped>\n",
+       "    .dataframe tbody tr th:only-of-type {\n",
+       "        vertical-align: middle;\n",
+       "    }\n",
+       "\n",
+       "    .dataframe tbody tr th {\n",
+       "        vertical-align: top;\n",
+       "    }\n",
+       "\n",
+       "    .dataframe thead th {\n",
+       "        text-align: right;\n",
+       "    }\n",
+       "</style>\n",
+       "<table border=\"1\" class=\"dataframe\">\n",
+       "  <thead>\n",
+       "    <tr style=\"text-align: right;\">\n",
+       "      <th></th>\n",
+       "      <th>school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_GP,\"F\",15,\"R\",\"GT3\",\"T\",1,1,\"at_home\",\"other\",\"home\",\"mother\",2,4,0,\"yes\",\"yes\",\"yes\",\"yes\",\"yes\",\"yes\",\"yes\",\"no\",3,1,2,1,1,1,4,\"13\",\"13\",13</th>\n",
+       "      <th>school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_GP,\"F\",15,\"R\",\"GT3\",\"T\",1,1,\"other\",\"other\",\"course\",\"mother\",3,1,1,\"no\",\"no\",\"no\",\"yes\",\"yes\",\"yes\",\"yes\",\"yes\",5,5,5,1,1,1,2,\"8\",\"9\",9</th>\n",
+       "      <th>school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_GP,\"F\",15,\"R\",\"GT3\",\"T\",1,1,\"other\",\"other\",\"reputation\",\"mother\",1,2,0,\"yes\",\"yes\",\"no\",\"no\",\"no\",\"yes\",\"yes\",\"yes\",3,3,4,2,4,5,2,\"13\",\"11\",11</th>\n",
+       "      <th>school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_GP,\"F\",15,\"R\",\"GT3\",\"T\",2,2,\"at_home\",\"other\",\"reputation\",\"mother\",1,1,0,\"yes\",\"yes\",\"no\",\"yes\",\"yes\",\"yes\",\"no\",\"no\",4,3,1,1,1,2,8,\"14\",\"13\",12</th>\n",
+       "      <th>school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_GP,\"F\",15,\"R\",\"GT3\",\"T\",2,4,\"services\",\"health\",\"course\",\"mother\",1,3,0,\"yes\",\"yes\",\"no\",\"yes\",\"yes\",\"yes\",\"yes\",\"no\",4,3,2,1,1,5,2,\"10\",\"11\",10</th>\n",
+       "      <th>school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_GP,\"F\",15,\"R\",\"GT3\",\"T\",3,3,\"services\",\"services\",\"reputation\",\"other\",2,3,0,\"no\",\"yes\",\"yes\",\"yes\",\"yes\",\"yes\",\"yes\",\"yes\",4,2,1,2,3,3,2,\"13\",\"13\",13</th>\n",
+       "      <th>school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_GP,\"F\",15,\"R\",\"GT3\",\"T\",3,4,\"services\",\"health\",\"course\",\"mother\",1,3,0,\"yes\",\"yes\",\"no\",\"yes\",\"yes\",\"yes\",\"yes\",\"no\",4,3,2,1,1,5,2,\"11\",\"12\",12</th>\n",
+       "      <th>school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_GP,\"F\",15,\"R\",\"GT3\",\"T\",3,4,\"services\",\"teacher\",\"course\",\"father\",2,3,0,\"no\",\"yes\",\"no\",\"no\",\"yes\",\"yes\",\"yes\",\"yes\",4,2,2,2,2,5,0,\"10\",\"11\",12</th>\n",
+       "      <th>school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_GP,\"F\",15,\"R\",\"LE3\",\"T\",2,2,\"health\",\"services\",\"reputation\",\"mother\",2,2,0,\"yes\",\"yes\",\"no\",\"no\",\"yes\",\"yes\",\"yes\",\"no\",4,1,3,1,3,4,0,\"11\",\"10\",11</th>\n",
+       "      <th>school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_GP,\"F\",15,\"R\",\"LE3\",\"T\",3,1,\"other\",\"other\",\"reputation\",\"father\",2,4,0,\"no\",\"yes\",\"no\",\"no\",\"no\",\"yes\",\"yes\",\"no\",4,4,2,2,3,3,6,\"15\",\"15\",15</th>\n",
+       "      <th>...</th>\n",
+       "      <th>school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_MS,\"M\",18,\"U\",\"LE3\",\"T\",4,4,\"at_home\",\"health\",\"home\",\"mother\",1,4,0,\"no\",\"yes\",\"no\",\"yes\",\"yes\",\"no\",\"yes\",\"yes\",5,5,5,5,5,5,2,\"5\",\"6\",6</th>\n",
+       "      <th>school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_MS,\"M\",18,\"U\",\"LE3\",\"T\",4,4,\"services\",\"other\",\"reputation\",\"mother\",1,1,0,\"no\",\"yes\",\"no\",\"yes\",\"yes\",\"yes\",\"yes\",\"no\",5,4,5,1,1,5,3,\"17\",\"17\",17</th>\n",
+       "      <th>school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_MS,\"M\",18,\"U\",\"LE3\",\"T\",4,4,\"teacher\",\"services\",\"other\",\"mother\",2,3,0,\"no\",\"no\",\"no\",\"no\",\"yes\",\"yes\",\"yes\",\"yes\",4,2,2,2,2,5,0,\"15\",\"16\",16</th>\n",
+       "      <th>school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_MS,\"M\",19,\"R\",\"GT3\",\"T\",1,1,\"other\",\"other\",\"home\",\"other\",3,1,1,\"no\",\"yes\",\"no\",\"no\",\"yes\",\"yes\",\"yes\",\"no\",4,4,4,3,3,5,4,\"8\",\"9\",10</th>\n",
+       "      <th>school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_MS,\"M\",19,\"R\",\"GT3\",\"T\",1,1,\"other\",\"services\",\"home\",\"other\",3,2,1,\"no\",\"no\",\"no\",\"no\",\"yes\",\"yes\",\"yes\",\"no\",5,4,4,3,3,2,8,\"10\",\"9\",11</th>\n",
+       "      <th>school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_MS,\"M\",19,\"R\",\"GT3\",\"T\",1,1,\"other\",\"services\",\"other\",\"mother\",2,1,1,\"no\",\"no\",\"no\",\"no\",\"yes\",\"yes\",\"no\",\"no\",4,3,2,1,3,5,0,\"5\",\"8\",0</th>\n",
+       "      <th>school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_MS,\"M\",19,\"U\",\"GT3\",\"T\",1,1,\"other\",\"other\",\"other\",\"mother\",1,2,2,\"no\",\"yes\",\"no\",\"yes\",\"yes\",\"no\",\"yes\",\"no\",4,4,3,3,4,4,2,\"9\",\"9\",10</th>\n",
+       "      <th>school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_MS,\"M\",19,\"U\",\"GT3\",\"T\",2,1,\"at_home\",\"other\",\"course\",\"other\",2,1,3,\"no\",\"no\",\"no\",\"yes\",\"no\",\"no\",\"yes\",\"yes\",4,4,3,1,3,5,4,\"8\",\"9\",9</th>\n",
+       "      <th>school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_MS,\"M\",19,\"U\",\"GT3\",\"T\",3,2,\"at_home\",\"services\",\"course\",\"mother\",2,1,3,\"no\",\"no\",\"no\",\"yes\",\"yes\",\"yes\",\"no\",\"no\",3,2,1,1,1,3,4,\"6\",\"11\",9</th>\n",
+       "      <th>school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_MS,\"M\",20,\"R\",\"GT3\",\"T\",1,1,\"other\",\"other\",\"course\",\"other\",2,1,1,\"no\",\"yes\",\"no\",\"no\",\"yes\",\"no\",\"yes\",\"yes\",4,4,3,2,4,4,12,\"8\",\"11\",10</th>\n",
+       "    </tr>\n",
+       "  </thead>\n",
+       "  <tbody>\n",
+       "    <tr>\n",
+       "      <th>0</th>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>...</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>1</th>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>...</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>2</th>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>...</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>3</th>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>...</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>4</th>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>...</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "      <td>0</td>\n",
+       "    </tr>\n",
+       "  </tbody>\n",
+       "</table>\n",
+       "<p>5 rows × 649 columns</p>\n",
+       "</div>"
+      ],
+      "text/plain": [
+       "   school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_GP,\"F\",15,\"R\",\"GT3\",\"T\",1,1,\"at_home\",\"other\",\"home\",\"mother\",2,4,0,\"yes\",\"yes\",\"yes\",\"yes\",\"yes\",\"yes\",\"yes\",\"no\",3,1,2,1,1,1,4,\"13\",\"13\",13  \\\n",
+       "0                                                  0                                                                                                                                                                                                                                                                                                                                   \n",
+       "1                                                  0                                                                                                                                                                                                                                                                                                                                   \n",
+       "2                                                  0                                                                                                                                                                                                                                                                                                                                   \n",
+       "3                                                  0                                                                                                                                                                                                                                                                                                                                   \n",
+       "4                                                  0                                                                                                                                                                                                                                                                                                                                   \n",
+       "\n",
+       "   school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_GP,\"F\",15,\"R\",\"GT3\",\"T\",1,1,\"other\",\"other\",\"course\",\"mother\",3,1,1,\"no\",\"no\",\"no\",\"yes\",\"yes\",\"yes\",\"yes\",\"yes\",5,5,5,1,1,1,2,\"8\",\"9\",9  \\\n",
+       "0                                                  0                                                                                                                                                                                                                                                                                                                              \n",
+       "1                                                  0                                                                                                                                                                                                                                                                                                                              \n",
+       "2                                                  0                                                                                                                                                                                                                                                                                                                              \n",
+       "3                                                  0                                                                                                                                                                                                                                                                                                                              \n",
+       "4                                                  0                                                                                                                                                                                                                                                                                                                              \n",
+       "\n",
+       "   school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_GP,\"F\",15,\"R\",\"GT3\",\"T\",1,1,\"other\",\"other\",\"reputation\",\"mother\",1,2,0,\"yes\",\"yes\",\"no\",\"no\",\"no\",\"yes\",\"yes\",\"yes\",3,3,4,2,4,5,2,\"13\",\"11\",11  \\\n",
+       "0                                                  0                                                                                                                                                                                                                                                                                                                                     \n",
+       "1                                                  0                                                                                                                                                                                                                                                                                                                                     \n",
+       "2                                                  0                                                                                                                                                                                                                                                                                                                                     \n",
+       "3                                                  0                                                                                                                                                                                                                                                                                                                                     \n",
+       "4                                                  0                                                                                                                                                                                                                                                                                                                                     \n",
+       "\n",
+       "   school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_GP,\"F\",15,\"R\",\"GT3\",\"T\",2,2,\"at_home\",\"other\",\"reputation\",\"mother\",1,1,0,\"yes\",\"yes\",\"no\",\"yes\",\"yes\",\"yes\",\"no\",\"no\",4,3,1,1,1,2,8,\"14\",\"13\",12  \\\n",
+       "0                                                  0                                                                                                                                                                                                                                                                                                                                       \n",
+       "1                                                  0                                                                                                                                                                                                                                                                                                                                       \n",
+       "2                                                  0                                                                                                                                                                                                                                                                                                                                       \n",
+       "3                                                  0                                                                                                                                                                                                                                                                                                                                       \n",
+       "4                                                  0                                                                                                                                                                                                                                                                                                                                       \n",
+       "\n",
+       "   school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_GP,\"F\",15,\"R\",\"GT3\",\"T\",2,4,\"services\",\"health\",\"course\",\"mother\",1,3,0,\"yes\",\"yes\",\"no\",\"yes\",\"yes\",\"yes\",\"yes\",\"no\",4,3,2,1,1,5,2,\"10\",\"11\",10  \\\n",
+       "0                                                  0                                                                                                                                                                                                                                                                                                                                      \n",
+       "1                                                  0                                                                                                                                                                                                                                                                                                                                      \n",
+       "2                                                  0                                                                                                                                                                                                                                                                                                                                      \n",
+       "3                                                  0                                                                                                                                                                                                                                                                                                                                      \n",
+       "4                                                  0                                                                                                                                                                                                                                                                                                                                      \n",
+       "\n",
+       "   school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_GP,\"F\",15,\"R\",\"GT3\",\"T\",3,3,\"services\",\"services\",\"reputation\",\"other\",2,3,0,\"no\",\"yes\",\"yes\",\"yes\",\"yes\",\"yes\",\"yes\",\"yes\",4,2,1,2,3,3,2,\"13\",\"13\",13  \\\n",
+       "0                                                  0                                                                                                                                                                                                                                                                                                                                            \n",
+       "1                                                  0                                                                                                                                                                                                                                                                                                                                            \n",
+       "2                                                  0                                                                                                                                                                                                                                                                                                                                            \n",
+       "3                                                  0                                                                                                                                                                                                                                                                                                                                            \n",
+       "4                                                  0                                                                                                                                                                                                                                                                                                                                            \n",
+       "\n",
+       "   school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_GP,\"F\",15,\"R\",\"GT3\",\"T\",3,4,\"services\",\"health\",\"course\",\"mother\",1,3,0,\"yes\",\"yes\",\"no\",\"yes\",\"yes\",\"yes\",\"yes\",\"no\",4,3,2,1,1,5,2,\"11\",\"12\",12  \\\n",
+       "0                                                  0                                                                                                                                                                                                                                                                                                                                      \n",
+       "1                                                  0                                                                                                                                                                                                                                                                                                                                      \n",
+       "2                                                  0                                                                                                                                                                                                                                                                                                                                      \n",
+       "3                                                  0                                                                                                                                                                                                                                                                                                                                      \n",
+       "4                                                  0                                                                                                                                                                                                                                                                                                                                      \n",
+       "\n",
+       "   school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_GP,\"F\",15,\"R\",\"GT3\",\"T\",3,4,\"services\",\"teacher\",\"course\",\"father\",2,3,0,\"no\",\"yes\",\"no\",\"no\",\"yes\",\"yes\",\"yes\",\"yes\",4,2,2,2,2,5,0,\"10\",\"11\",12  \\\n",
+       "0                                                  0                                                                                                                                                                                                                                                                                                                                      \n",
+       "1                                                  0                                                                                                                                                                                                                                                                                                                                      \n",
+       "2                                                  0                                                                                                                                                                                                                                                                                                                                      \n",
+       "3                                                  0                                                                                                                                                                                                                                                                                                                                      \n",
+       "4                                                  0                                                                                                                                                                                                                                                                                                                                      \n",
+       "\n",
+       "   school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_GP,\"F\",15,\"R\",\"LE3\",\"T\",2,2,\"health\",\"services\",\"reputation\",\"mother\",2,2,0,\"yes\",\"yes\",\"no\",\"no\",\"yes\",\"yes\",\"yes\",\"no\",4,1,3,1,3,4,0,\"11\",\"10\",11  \\\n",
+       "0                                                  0                                                                                                                                                                                                                                                                                                                                         \n",
+       "1                                                  0                                                                                                                                                                                                                                                                                                                                         \n",
+       "2                                                  0                                                                                                                                                                                                                                                                                                                                         \n",
+       "3                                                  0                                                                                                                                                                                                                                                                                                                                         \n",
+       "4                                                  0                                                                                                                                                                                                                                                                                                                                         \n",
+       "\n",
+       "   school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_GP,\"F\",15,\"R\",\"LE3\",\"T\",3,1,\"other\",\"other\",\"reputation\",\"father\",2,4,0,\"no\",\"yes\",\"no\",\"no\",\"no\",\"yes\",\"yes\",\"no\",4,4,2,2,3,3,6,\"15\",\"15\",15  \\\n",
+       "0                                                  0                                                                                                                                                                                                                                                                                                                                   \n",
+       "1                                                  0                                                                                                                                                                                                                                                                                                                                   \n",
+       "2                                                  0                                                                                                                                                                                                                                                                                                                                   \n",
+       "3                                                  0                                                                                                                                                                                                                                                                                                                                   \n",
+       "4                                                  0                                                                                                                                                                                                                                                                                                                                   \n",
+       "\n",
+       "   ...  \\\n",
+       "0  ...   \n",
+       "1  ...   \n",
+       "2  ...   \n",
+       "3  ...   \n",
+       "4  ...   \n",
+       "\n",
+       "   school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_MS,\"M\",18,\"U\",\"LE3\",\"T\",4,4,\"at_home\",\"health\",\"home\",\"mother\",1,4,0,\"no\",\"yes\",\"no\",\"yes\",\"yes\",\"no\",\"yes\",\"yes\",5,5,5,5,5,5,2,\"5\",\"6\",6  \\\n",
+       "0                                                  0                                                                                                                                                                                                                                                                                                                               \n",
+       "1                                                  0                                                                                                                                                                                                                                                                                                                               \n",
+       "2                                                  0                                                                                                                                                                                                                                                                                                                               \n",
+       "3                                                  0                                                                                                                                                                                                                                                                                                                               \n",
+       "4                                                  0                                                                                                                                                                                                                                                                                                                               \n",
+       "\n",
+       "   school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_MS,\"M\",18,\"U\",\"LE3\",\"T\",4,4,\"services\",\"other\",\"reputation\",\"mother\",1,1,0,\"no\",\"yes\",\"no\",\"yes\",\"yes\",\"yes\",\"yes\",\"no\",5,4,5,1,1,5,3,\"17\",\"17\",17  \\\n",
+       "0                                                  0                                                                                                                                                                                                                                                                                                                                        \n",
+       "1                                                  0                                                                                                                                                                                                                                                                                                                                        \n",
+       "2                                                  0                                                                                                                                                                                                                                                                                                                                        \n",
+       "3                                                  0                                                                                                                                                                                                                                                                                                                                        \n",
+       "4                                                  0                                                                                                                                                                                                                                                                                                                                        \n",
+       "\n",
+       "   school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_MS,\"M\",18,\"U\",\"LE3\",\"T\",4,4,\"teacher\",\"services\",\"other\",\"mother\",2,3,0,\"no\",\"no\",\"no\",\"no\",\"yes\",\"yes\",\"yes\",\"yes\",4,2,2,2,2,5,0,\"15\",\"16\",16  \\\n",
+       "0                                                  0                                                                                                                                                                                                                                                                                                                                    \n",
+       "1                                                  0                                                                                                                                                                                                                                                                                                                                    \n",
+       "2                                                  0                                                                                                                                                                                                                                                                                                                                    \n",
+       "3                                                  0                                                                                                                                                                                                                                                                                                                                    \n",
+       "4                                                  0                                                                                                                                                                                                                                                                                                                                    \n",
+       "\n",
+       "   school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_MS,\"M\",19,\"R\",\"GT3\",\"T\",1,1,\"other\",\"other\",\"home\",\"other\",3,1,1,\"no\",\"yes\",\"no\",\"no\",\"yes\",\"yes\",\"yes\",\"no\",4,4,4,3,3,5,4,\"8\",\"9\",10  \\\n",
+       "0                                                  0                                                                                                                                                                                                                                                                                                                           \n",
+       "1                                                  0                                                                                                                                                                                                                                                                                                                           \n",
+       "2                                                  0                                                                                                                                                                                                                                                                                                                           \n",
+       "3                                                  0                                                                                                                                                                                                                                                                                                                           \n",
+       "4                                                  0                                                                                                                                                                                                                                                                                                                           \n",
+       "\n",
+       "   school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_MS,\"M\",19,\"R\",\"GT3\",\"T\",1,1,\"other\",\"services\",\"home\",\"other\",3,2,1,\"no\",\"no\",\"no\",\"no\",\"yes\",\"yes\",\"yes\",\"no\",5,4,4,3,3,2,8,\"10\",\"9\",11  \\\n",
+       "0                                                  0                                                                                                                                                                                                                                                                                                                              \n",
+       "1                                                  0                                                                                                                                                                                                                                                                                                                              \n",
+       "2                                                  0                                                                                                                                                                                                                                                                                                                              \n",
+       "3                                                  0                                                                                                                                                                                                                                                                                                                              \n",
+       "4                                                  0                                                                                                                                                                                                                                                                                                                              \n",
+       "\n",
+       "   school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_MS,\"M\",19,\"R\",\"GT3\",\"T\",1,1,\"other\",\"services\",\"other\",\"mother\",2,1,1,\"no\",\"no\",\"no\",\"no\",\"yes\",\"yes\",\"no\",\"no\",4,3,2,1,3,5,0,\"5\",\"8\",0  \\\n",
+       "0                                                  0                                                                                                                                                                                                                                                                                                                             \n",
+       "1                                                  0                                                                                                                                                                                                                                                                                                                             \n",
+       "2                                                  0                                                                                                                                                                                                                                                                                                                             \n",
+       "3                                                  0                                                                                                                                                                                                                                                                                                                             \n",
+       "4                                                  0                                                                                                                                                                                                                                                                                                                             \n",
+       "\n",
+       "   school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_MS,\"M\",19,\"U\",\"GT3\",\"T\",1,1,\"other\",\"other\",\"other\",\"mother\",1,2,2,\"no\",\"yes\",\"no\",\"yes\",\"yes\",\"no\",\"yes\",\"no\",4,4,3,3,4,4,2,\"9\",\"9\",10  \\\n",
+       "0                                                  0                                                                                                                                                                                                                                                                                                                             \n",
+       "1                                                  0                                                                                                                                                                                                                                                                                                                             \n",
+       "2                                                  0                                                                                                                                                                                                                                                                                                                             \n",
+       "3                                                  0                                                                                                                                                                                                                                                                                                                             \n",
+       "4                                                  0                                                                                                                                                                                                                                                                                                                             \n",
+       "\n",
+       "   school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_MS,\"M\",19,\"U\",\"GT3\",\"T\",2,1,\"at_home\",\"other\",\"course\",\"other\",2,1,3,\"no\",\"no\",\"no\",\"yes\",\"no\",\"no\",\"yes\",\"yes\",4,4,3,1,3,5,4,\"8\",\"9\",9  \\\n",
+       "0                                                  0                                                                                                                                                                                                                                                                                                                             \n",
+       "1                                                  0                                                                                                                                                                                                                                                                                                                             \n",
+       "2                                                  0                                                                                                                                                                                                                                                                                                                             \n",
+       "3                                                  0                                                                                                                                                                                                                                                                                                                             \n",
+       "4                                                  0                                                                                                                                                                                                                                                                                                                             \n",
+       "\n",
+       "   school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_MS,\"M\",19,\"U\",\"GT3\",\"T\",3,2,\"at_home\",\"services\",\"course\",\"mother\",2,1,3,\"no\",\"no\",\"no\",\"yes\",\"yes\",\"yes\",\"no\",\"no\",3,2,1,1,1,3,4,\"6\",\"11\",9  \\\n",
+       "0                                                  0                                                                                                                                                                                                                                                                                                                                  \n",
+       "1                                                  0                                                                                                                                                                                                                                                                                                                                  \n",
+       "2                                                  0                                                                                                                                                                                                                                                                                                                                  \n",
+       "3                                                  0                                                                                                                                                                                                                                                                                                                                  \n",
+       "4                                                  0                                                                                                                                                                                                                                                                                                                                  \n",
+       "\n",
+       "   school,sex,age,address,famsize,Pstatus,Medu,Fedu,Mjob,Fjob,reason,guardian,traveltime,studytime,failures,schoolsup,famsup,paid,activities,nursery,higher,internet,romantic,famrel,freetime,goout,Dalc,Walc,health,absences,G1,G2,G3_MS,\"M\",20,\"R\",\"GT3\",\"T\",1,1,\"other\",\"other\",\"course\",\"other\",2,1,1,\"no\",\"yes\",\"no\",\"no\",\"yes\",\"no\",\"yes\",\"yes\",4,4,3,2,4,4,12,\"8\",\"11\",10  \n",
+       "0                                                  0                                                                                                                                                                                                                                                                                                                              \n",
+       "1                                                  0                                                                                                                                                                                                                                                                                                                              \n",
+       "2                                                  0                                                                                                                                                                                                                                                                                                                              \n",
+       "3                                                  0                                                                                                                                                                                                                                                                                                                              \n",
+       "4                                                  0                                                                                                                                                                                                                                                                                                                              \n",
+       "\n",
+       "[5 rows x 649 columns]"
+      ]
+     },
+     "execution_count": 31,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "cleaned_df = pd.get_dummies(cleaned_df, dtype=int)\n",
+    "\n",
+    "print(\"Categorical Encoding Completed!\")\n",
+    "\n",
+    "cleaned_df.head()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 32,
+   "id": "4135ebc1-a004-4fbc-b539-ac88c135ba14",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Cleaned CSV File Created Successfully!\n"
+     ]
+    }
+   ],
+   "source": [
+    "cleaned_df.to_csv(\"student_por_cleaned.csv\", index=False)\n",
+    "\n",
+    "print(\"Cleaned CSV File Created Successfully!\")"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 33,
+   "id": "12f38235-8adf-4ba1-9861-0cf299f96155",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Original Dataset Shape: (649, 1)\n",
+      "Cleaned Dataset Shape: (649, 649)\n",
+      "Remaining Missing Values: 0\n",
+      "Remaining Duplicate Rows: 0\n"
+     ]
+    }
+   ],
+   "source": [
+    "print(\"Original Dataset Shape:\", df.shape)\n",
+    "\n",
+    "print(\"Cleaned Dataset Shape:\", cleaned_df.shape)\n",
+    "\n",
+    "print(\"Remaining Missing Values:\",\n",
+    "      cleaned_df.isnull().sum().sum())\n",
+    "\n",
+    "print(\"Remaining Duplicate Rows:\",\n",
+    "      cleaned_df.duplicated().sum())"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "8159d57b-b94a-4d95-bb5c-6997a25dddb8",
+   "metadata": {},
+   "outputs": [],
+   "source": []
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3 (ipykernel)",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.14.6"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
